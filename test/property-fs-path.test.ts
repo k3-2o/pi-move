@@ -1,8 +1,3 @@
-/**
- * Property tests for pure path math: resolution is always absolute, and
- * splitPrefix must be the exact inverse of resolveCandidatePath for any
- * slash-shaped prefix (the overlay depends on the two agreeing).
- */
 import { describe, test } from 'bun:test';
 import * as fc from 'fast-check';
 import * as path from 'node:path';
@@ -52,7 +47,6 @@ describe('shortenPath', () => {
 	test('paths outside home are unchanged', () => {
 		fc.assert(
 			fc.property(prefixGen, (s) => {
-				// Prefixes rooted outside home (no ~-expansion happened).
 				const outside = '/usr/lib/' + s;
 				return shortenPath(outside) === outside;
 			}),

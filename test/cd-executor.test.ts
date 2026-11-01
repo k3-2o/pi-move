@@ -1,7 +1,3 @@
-/**
- * Target resolution shell: fs facts → pure planner → prompt → mkdir. Real tmp
- * dirs, a stub context, no pi runtime.
- */
 import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

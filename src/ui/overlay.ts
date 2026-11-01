@@ -1,4 +1,3 @@
-/** Thin Focusable root — state in InputModel, rendering in rows.ts. Shared by /cd and /move. */
 import type { ExtensionCommandContext } from '@earendil-works/pi-coding-agent';
 import { type Focusable, matchesKey } from '@earendil-works/pi-tui';
 import type { DirEntry } from '../search/suggest.ts';
@@ -217,7 +216,6 @@ export class MoveOverlay implements Focusable {
 	}
 
 	private updateResults(): void {
-		// One extra result detects overflow below the fold.
 		this.results = findDirectories(this.model.text, this.cwd, this.maxResults + 1);
 		if (this.selectedIndex >= this.selectableCount) {
 			this.selectedIndex = Math.max(0, this.selectableCount - 1);

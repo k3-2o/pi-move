@@ -1,10 +1,8 @@
-/** Pure path math — no fs, no pi imports. */
 import * as os from 'node:os';
 import * as path from 'node:path';
 
 let cachedHome: string | undefined;
 
-/** os.homedir() cached once per process — called per rendered row. */
 export function getHome(): string {
 	return (cachedHome ??= os.homedir());
 }
@@ -22,7 +20,6 @@ export function resolveCandidatePath(input: string, cwd: string): string {
 	return path.resolve(cwd, resolved);
 }
 
-/** path.normalize keeps a trailing separator; we want a canonical form. */
 function stripTrailingSeparator(p: string): string {
 	if (p.length <= 1) return p;
 	const stripped = p.replace(/[\\/]+$/, '');
@@ -42,7 +39,6 @@ export interface PathPrefix {
 	query: string;
 }
 
-/** `"~"` alone or an empty prefix means "list cwd" (the overlay's default view). */
 export function splitPrefix(prefix: string, cwd: string): PathPrefix {
 	if (!prefix || prefix === '~') return { baseDir: cwd, query: '' };
 	const norm = prefix.replace(/\\/g, '/');

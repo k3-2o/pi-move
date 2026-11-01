@@ -1,7 +1,3 @@
-/**
- * Session creation for /cd and the reaper predicate. Real pi SessionManager
- * with explicit isolated buckets (off the real sessions root).
- */
 import { describe, expect, test, beforeAll, afterAll, beforeEach } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -43,7 +39,6 @@ describe('createSessionInDir', () => {
 		expect(fs.existsSync(created.file)).toBe(true);
 		expect(created.header.cwd).toBe(dirB);
 		expect(created.header.type).toBe('session');
-		// pi re-loads it cleanly
 		const reopened = SessionManager.open(created.file);
 		expect(reopened.getCwd()).toBe(dirB);
 		expect(reopened.getLeafId()).toBeNull();
@@ -61,7 +56,7 @@ describe('createSessionInDir', () => {
 		const created = createSessionInDir(dirB, { sessionDir: bucket });
 		created.abandon();
 		expect(fs.existsSync(created.file)).toBe(false);
-		created.abandon(); // second call must not throw
+		created.abandon();
 	});
 });
 
@@ -73,7 +68,6 @@ describe('isDeadSession', () => {
 
 	test('session that received a message is alive', () => {
 		const created = createSessionInDir(dirB, { sessionDir: bucket });
-		// Simulate a persisted user message appended to the session file.
 		const entry = {
 			type: 'message',
 			id: 'm1',

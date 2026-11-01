@@ -1,4 +1,3 @@
-/** Pi contract: after a committed switchSession the old ctx is stale — post-switch work only runs inside withSession. */
 import type { ExtensionCommandContext } from '@earendil-works/pi-coding-agent';
 import { createSessionInDir, type CreateSessionOptions } from './factory.ts';
 
@@ -11,9 +10,7 @@ export function notifyBestEffort(
 ): void {
 	try {
 		ctx.ui.notify(message, level);
-	} catch {
-		/* ctx already stale — the switch committed without us */
-	}
+	} catch {}
 }
 
 export async function switchToFreshSession(
@@ -34,9 +31,7 @@ export async function switchToFreshSession(
 			withSession: async (freshCtx) => {
 				try {
 					await onSwitched?.(freshCtx);
-				} catch {
-					/* a post-switch notification must never fail the transition */
-				}
+				} catch {}
 			},
 		});
 		if (result.cancelled) {

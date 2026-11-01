@@ -1,7 +1,3 @@
-/**
- * Destination math for /move, against real pi SessionManager instances with
- * explicit isolated buckets (off the real ~/.pi/agent/sessions root).
- */
 import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

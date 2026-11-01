@@ -1,4 +1,3 @@
-/** /move: relocate session + switch in-process; pi rebuilds the runtime from the new header cwd, so project config loads. */
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import * as fs from 'node:fs';
 import { resolveCollisionFreeFile, computeMoveDestination } from './destination.ts';
@@ -31,13 +30,11 @@ export function registerMoveCommand(pi: ExtensionAPI): void {
 			const rawTarget = await pickTarget(args, ctx, 'Move session to');
 			if (rawTarget === undefined) return;
 
-			// Nothing to move — degrade into a plain /cd.
 			if (!hasRealMessages(sm)) {
 				await cdTo(rawTarget, ctx, sourceFile);
 				return;
 			}
 
-			// pi writes no file until a conversation exists — nothing to relocate.
 			if (!fs.existsSync(sourceFile)) {
 				ctx.ui.notify('No persistent session to move', 'error');
 				return;
@@ -71,7 +68,6 @@ export function registerMoveCommand(pi: ExtensionAPI): void {
 			try {
 				switchResult = await ctx.switchSession(destFile, {
 					withSession: async (freshCtx) => {
-						// The destination is live — the source is superseded.
 						removeFileBestEffort(sourceFile);
 						freshCtx.ui.notify(`Moved session to ${shortenPath(target)}`, 'info');
 					},

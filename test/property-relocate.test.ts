@@ -1,8 +1,3 @@
-/**
- * Property tests for the /move core: for ANY generated session (header + body),
- * relocateSession preserves the body byte-for-byte, patches cwd in the header,
- * strips parentSession, and leaves the source untouched.
- */
 import { afterAll, beforeAll, describe, test } from 'bun:test';
 import * as fc from 'fast-check';
 import * as fs from 'node:fs';
@@ -57,7 +52,7 @@ describe('relocateSession', () => {
 					counter++;
 
 					const original = fs.readFileSync(source, 'utf8');
-					const headerLen = original.indexOf('\n') + 1; // header terminated by first newline
+					const headerLen = original.indexOf('\n') + 1;
 					const dest = path.join(bucket, `dst-${counter}.jsonl`);
 					counter++;
 
@@ -98,7 +93,6 @@ describe('relocateSession', () => {
 					relocateSession({ sourceFile: source, targetFile: dest, targetCwd: '/dest', header, currentLeafId: 'm2' });
 
 					const got = fs.readFileSync(dest, 'utf8');
-					// The marker contains 'pi-move', which the body charset cannot produce.
 					const markerIdx = got.lastIndexOf('pi-move');
 					const markerStart = got.lastIndexOf('\n', markerIdx - 1) + 1;
 					const markerLine = got.slice(markerStart, got.indexOf('\n', markerIdx));

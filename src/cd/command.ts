@@ -1,4 +1,3 @@
-/** /cd — switch to a different directory, starting a fresh session there. */
 import type { ExtensionCommandContext, ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import { shortenPath } from '../fs/path.ts';
 import { notifyBestEffort, switchToFreshSession } from '../session/switch.ts';
@@ -20,7 +19,6 @@ export function registerCdCommand(pi: ExtensionAPI): void {
 	});
 }
 
-/** Also used by /move when it degrades into a plain switch. */
 export async function cdTo(
 	rawTarget: string,
 	ctx: ExtensionCommandContext,

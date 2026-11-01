@@ -1,4 +1,3 @@
-/** Pure target decision rules — no I/O; callers supply fs facts. */
 import * as path from 'node:path';
 import type { Existence } from '../fs/cache.ts';
 import { resolveCandidatePath } from '../fs/path.ts';
@@ -12,8 +11,6 @@ export interface TargetFacts {
 	existence: Existence;
 }
 
-/** Classify a candidate over caller-supplied fs facts. Missing paths are
- *  always creatable — mkdir -p builds any missing parent chain. */
 export function planTarget(candidate: string, facts: TargetFacts): TargetPlan {
 	if (facts.existence === 'dir') return { kind: 'use', target: candidate };
 	if (facts.existence === 'not-dir') return { kind: 'invalid', target: candidate, reason: 'not-directory' };

@@ -1,4 +1,3 @@
-/** Suggestion engine: drill-into-exist vs search, fuzzy ranking, caps. Real tmp dirs. */
 import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';

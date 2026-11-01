@@ -1,4 +1,3 @@
-/** Reap session files that never held a conversation; moved sessions carry a pi-move marker. */
 import * as fs from 'node:fs';
 import type { CustomEntry, ExtensionAPI, SessionEntry } from '@earendil-works/pi-coding-agent';
 import { removeFileBestEffort } from '../fs/cache.ts';
@@ -8,7 +7,6 @@ interface SessionLike {
 	getEntries(): SessionEntry[];
 }
 
-/** True once the session holds a user or assistant message; pi never persists a file without one. */
 export function hasRealMessages(sm: Pick<SessionLike, 'getEntries'>): boolean {
 	return sm
 		.getEntries()
@@ -28,7 +26,6 @@ export function isDeadSession(sm: SessionLike): boolean {
 
 export function registerReaper(pi: ExtensionAPI): void {
 	pi.on('session_shutdown', (event, ctx) => {
-		// Never reap on reload — the user is coming back.
 		if (event.reason === 'reload') return;
 		if (!isDeadSession(ctx.sessionManager)) return;
 		const file = ctx.sessionManager.getSessionFile();

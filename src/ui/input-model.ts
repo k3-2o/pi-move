@@ -1,7 +1,6 @@
 export class InputModel {
 	text = '';
 	cursor = 0;
-	/** Horizontal scroll offset so the cursor never drifts off-screen. */
 	scrollOffset = 0;
 
 	setText(text: string): void {
@@ -26,7 +25,6 @@ export class InputModel {
 		this.text = this.text.slice(0, this.cursor) + this.text.slice(this.cursor + 1);
 	}
 
-	/** Delete back to (and including) the preceding path/word separator. */
 	deleteWordBackward(): void {
 		if (this.cursor <= 0) return;
 		let i = this.cursor;
@@ -57,7 +55,6 @@ export class InputModel {
 		this.cursor = this.text.length;
 	}
 
-	/** Remember the previous offset so the view stays stable across renders. */
 	offsetFor(availWidth: number): number {
 		let offset = this.scrollOffset;
 		if (offset > this.cursor) offset = this.cursor;

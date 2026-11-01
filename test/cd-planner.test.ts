@@ -1,4 +1,3 @@
-/** Pure decision rules: reuse / create / reject, from fs facts alone. */
 import { describe, expect, test } from 'bun:test';
 import { candidateFor, parentOf, planTarget } from '../src/cd/planner.ts';
 

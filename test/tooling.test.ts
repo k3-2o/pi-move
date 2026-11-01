@@ -1,8 +1,3 @@
-/**
- * Toolchain self-check: oxlint + oxfmt must run from node_modules/.bin (pinned
- * devDeps, per the pi-shake "cut the tether" resolution) and the old vendor
- * copy must be gone.
- */
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';

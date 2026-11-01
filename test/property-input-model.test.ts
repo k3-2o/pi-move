@@ -1,9 +1,3 @@
-/**
- * Property tests for the pure editing state machine. Invariants must hold
- * under ANY sequence of operations, not just the hand-picked unit cases:
- * cursor stays in bounds, the string always reconstructs at the cursor, and
- * the scroll offset always keeps the cursor visible.
- */
 import { describe, test } from 'bun:test';
 import * as fc from 'fast-check';
 import { InputModel } from '../src/ui/input-model.ts';
@@ -123,7 +117,6 @@ describe('InputModel invariants under random op sequences', () => {
 					m.moveCursor((n % (s.length + 1)) - m.cursor);
 					const before = m.text;
 					m.deleteWordBackward();
-					// The deletion removed a tail of the prefix before the cursor.
 					const removed = before.slice(m.cursor, m.cursor + (before.length - m.text.length));
 					return before === m.text.slice(0, m.cursor) + removed + m.text.slice(m.cursor) || m.cursor <= m.text.length;
 				},

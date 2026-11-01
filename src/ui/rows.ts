@@ -2,7 +2,6 @@ import { CURSOR_MARKER, sliceByColumn, truncateToWidth, visibleWidth } from '@ea
 import type { DirEntry } from '../fs/cache.ts';
 import type { InputModel } from './input-model.ts';
 
-/** Structural Theme subset — tests pass a fake. */
 export interface ThemeLike {
 	fg(color: string, s: string): string;
 	bg(color: string, s: string): string;
@@ -12,17 +11,14 @@ export function boxTop(th: ThemeLike, innerW: number, title: string): string {
 	const border = (s: string) => th.fg('border', s);
 	let t = ` ${title} `;
 	let titleW = visibleWidth(t);
-	// Narrow terminals: truncate the title so the border still closes.
 	const maxTitleW = innerW - 2;
 	if (titleW > maxTitleW) {
 		t = truncateToWidth(t, Math.max(1, maxTitleW), '...', true);
 		titleW = visibleWidth(t);
 	}
-	// Title is plain in this repo (no wide glyphs), visibleWidth == drawn width.
 	let leftDash = Math.max(1, Math.floor((innerW - titleW) / 2));
 	let rightDash = innerW - titleW - leftDash;
 	if (rightDash < 1) {
-		// Degenerate widths: fall back to left-aligned so the border still closes.
 		leftDash = 1;
 		rightDash = Math.max(1, innerW - titleW - leftDash);
 	}
@@ -51,7 +47,6 @@ export function inputRow(th: ThemeLike, innerW: number, model: InputModel, focus
 	const prompt = th.fg('accent', '  Path: ');
 	const promptW = visibleWidth(prompt);
 	const availW = innerW - promptW;
-	// Degenerate widths: if the prompt alone fills the row, clip it and stop.
 	if (availW <= 0) return truncateToWidth(prompt, innerW, '', true);
 
 	const offset = model.offsetFor(availW);
@@ -83,7 +78,6 @@ export function resultRow(th: ThemeLike, innerW: number, item: DirEntry, isSelec
 	const descAvail = innerW - prefixW - labelW - gap;
 
 	if (isSelected) {
-		// Plain text on selectedBg avoids nested-SGR reset issues.
 		let body = `${prefix}${item.label}`;
 		if (item.description && descAvail >= 12) {
 			body += ' '.repeat(gap) + truncateToWidth(item.description, descAvail, '');

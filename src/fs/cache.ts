@@ -1,4 +1,3 @@
-/** The only module allowed to readdir/stat for listings — keeps caching sound. */
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { shortenPath } from './path.ts';
@@ -9,7 +8,6 @@ export interface DirEntry {
 	description?: string;
 }
 
-// Two-level dirent cache so repeated keystrokes never touch the fs; FIFO-evict at 64 dirs.
 const cacheTTL = 500;
 const maxCachedDirs = 64;
 const direntCache = new Map<string, { time: number; entries: fs.Dirent[] }>();
@@ -61,14 +59,11 @@ export function prefetchDirectory(dir: string): void {
 export function removeFileBestEffort(file: string): void {
 	try {
 		fs.unlinkSync(file);
-	} catch {
-		/* already gone */
-	}
+	} catch {}
 }
 
 export type Existence = 'dir' | 'not-dir' | 'missing';
 
-/** Prefer cached dirents; stat only for symlinks and unlisted parents — zero syscalls on the keystroke path. */
 export function probeDirectory(dir: string): Existence {
 	const parent = path.dirname(dir);
 	const base = path.basename(dir);
@@ -97,7 +92,6 @@ export function probeDirectory(dir: string): Existence {
 function direntToEntry(baseDir: string, dirent: fs.Dirent): DirEntry | null {
 	let isDir: boolean;
 	try {
-		// Dirent.isDirectory() is stat-free; only symlinks need a follow-up stat.
 		if (dirent.isSymbolicLink()) {
 			isDir = fs.statSync(path.join(baseDir, dirent.name)).isDirectory();
 		} else {

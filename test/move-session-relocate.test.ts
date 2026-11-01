@@ -1,7 +1,3 @@
-/**
- * The /move core: header patch, byte-identical body, provenance marker,
- * atomic destination write, source untouched. Real files in temp dirs.
- */
 import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -79,14 +75,12 @@ describe('relocateSession', () => {
 		expect(movedHeader.id).toBe('idaaaaaa');
 		expect('parentSession' in movedHeader).toBe(false);
 
-		// The body beyond the header is untouched: every source line appears verbatim.
 		const sourceLines = bytesBefore
 			.toString('utf8')
 			.split('\n')
 			.filter((l) => l.length > 0);
 		expect(moved.slice(1, 1 + BODY_LINES.length)).toEqual(sourceLines.slice(1));
 
-		// The last line is the provenance marker.
 		const tail = JSON.parse(moved.at(-1)!);
 		expect(tail.customType).toBe('pi-move');
 		expect(tail.parentId).toBe('m2');
@@ -147,7 +141,7 @@ describe('relocateSession', () => {
 	test('write failure leaves no stray tmp file behind', () => {
 		const dir = path.join(root, 'bucketRO');
 		fs.mkdirSync(dir);
-		fs.chmodSync(dir, 0o555); // read+execute only — tmp create must fail
+		fs.chmodSync(dir, 0o555);
 		try {
 			expect(() =>
 				relocateSession({

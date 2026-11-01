@@ -1,7 +1,3 @@
-/**
- * Render helpers: border closure and centering at every width, selection
- * markers, truncation. A fake ThemeLike keeps assertions free of ANSI.
- */
 import { describe, expect, test } from 'bun:test';
 import { CURSOR_MARKER } from '@earendil-works/pi-tui';
 import type { DirEntry } from '../src/fs/cache.ts';
@@ -32,7 +28,6 @@ describe('boxTop', () => {
 		expect(line).toContain('Move to directory');
 	});
 	test('centering: title sits between equal-ish dash runs and the border closes', () => {
-		// innerW 30, title 19 chars → 5 left / 6 right dashes
 		expect(flat(boxTop(30, 'Move to directory'))).toBe('╭───── Move to directory ──────╮');
 		expect(flat(boxTop(31, 'Move to directory'))).toBe('╭────── Move to directory ──────╮');
 	});
@@ -120,7 +115,6 @@ describe('messageRow', () => {
 	});
 });
 
-// Local aliases so the test reads like the API
 function boxTop(innerW: number, title: string): string {
 	return rows.boxTop(th, innerW, title);
 }

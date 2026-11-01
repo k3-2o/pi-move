@@ -5,7 +5,6 @@ import { resolveCandidatePath, splitPrefix } from '../fs/path.ts';
 export type { DirEntry } from '../fs/cache.ts';
 export { prefetchDirectory } from '../fs/cache.ts';
 
-/** `maxResults` caps the list; ask one extra to detect overflow. */
 export function findDirectories(prefix: string, cwd: string, maxResults = 30): DirEntry[] {
 	const candidate = resolveCandidatePath(prefix, cwd);
 	if (probeDirectory(candidate) === 'dir') {

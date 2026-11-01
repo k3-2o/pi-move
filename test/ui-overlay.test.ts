@@ -1,9 +1,3 @@
-/**
- * Full-overlay composition regression: every rendered line must carry the box
- * borders (╭/│/╰ on the left, ╮/│/╯ on the right), in every state — results
- * present, no match, empty, narrow widths. Guards the cell()-wrapping contract
- * that the chopped composition must not lose.
- */
 import { describe, expect, test, beforeAll, afterAll } from 'bun:test';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -12,16 +6,14 @@ import { MoveOverlay, type PickedDirectory } from '../src/ui/overlay.ts';
 import type { ThemeLike } from '../src/ui/rows.ts';
 
 const th: ThemeLike = {
-	// Real SGR escapes: pi's width math (visibleWidth/truncateToWidth/sliceByColumn)
-	// must see exactly what production sees, or the assertions measure the theme.
 	fg: (color, s) => `\x1b[38;5;1m${s}\x1b[39m`,
 	bg: (color, s) => `\x1b[48;5;1m${s}\x1b[49m`,
 };
 
 // eslint-disable-next-line no-control-regex -- unicode box-drawing escapes for the border tests
-const LEFT = /[\u256d\u2502\u2570]/; // ╭ │ ╰
+const LEFT = /[\u256d\u2502\u2570]/;
 // eslint-disable-next-line no-control-regex -- unicode box-drawing escapes for the border tests
-const RIGHT = /[\u256e\u2502\u256f]/; // ╮ │ ╯
+const RIGHT = /[\u256e\u2502\u256f]/;
 
 function strip(s: string): string {
 	return (
@@ -98,18 +90,14 @@ describe('MoveOverlay rendering', () => {
 		const overlay = new MoveOverlay(th, cwd, () => {});
 		overlay.handleInput('a');
 		overlay.handleInput('\t');
-		// Trailing / lets typing refine inside the completed directory and the
-		// next Tab list its children, matching shell completion behavior.
 		expect(strip((overlay as unknown as { model: { text: string } }).model.text)).toBe(path.join(cwd, 'alpha') + '/');
 	});
 
 	test('selection completes with the selected directory', () => {
 		let picked: PickedDirectory | undefined;
 		const overlay = new MoveOverlay(th, cwd, (r) => (picked = r));
-		// Enter arrives as CR in the terminal stream.
 		overlay.handleInput('\r');
 		expect(picked).toBeDefined();
-		// Default selection is the first alphabetical entry of cwd.
 		expect(picked?.directory).toBe(path.join(cwd, 'alpha'));
 	});
 });

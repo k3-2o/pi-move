@@ -1,8 +1,3 @@
-/**
- * Property tests for the /cd planner: the classification must be a total,
- * consistent function of the supplied facts (an existing dir is used, a file
- * is rejected, creation is only offered for genuinely missing paths).
- */
 import { describe, test } from 'bun:test';
 import * as fc from 'fast-check';
 import * as path from 'node:path';

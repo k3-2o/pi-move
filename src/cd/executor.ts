@@ -1,4 +1,3 @@
-/** Only place with fs facts + ui confirm, so the rest stays pure/testable. */
 import * as fs from 'node:fs';
 import type { ExtensionCommandContext } from '@earendil-works/pi-coding-agent';
 import { probeDirectory, type Existence } from '../fs/cache.ts';

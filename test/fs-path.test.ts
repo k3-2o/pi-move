@@ -1,4 +1,3 @@
-/** Pure path arithmetic: tilde/absolute/relative resolution, display, prefix splitting. */
 import { describe, expect, test } from 'bun:test';
 import * as os from 'node:os';
 import * as path from 'node:path';

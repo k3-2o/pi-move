@@ -1,4 +1,3 @@
-/** Pure editing state machine: cursor, word-delete, kills, scroll math. */
 import { describe, expect, test, beforeEach } from 'bun:test';
 import { InputModel } from '../src/ui/input-model.ts';
 
@@ -69,7 +68,7 @@ describe('deleteWordBackward', () => {
 	});
 	test('mid-word deletes to the start of the line', () => {
 		m.setText('abc.def.txt');
-		m.moveCursor(-7); // cursor 4, before 'd'
+		m.moveCursor(-7);
 		m.deleteWordBackward();
 		expect(m.text).toBe('def.txt');
 	});
@@ -127,8 +126,8 @@ describe('offsetFor (scroll math)', () => {
 		m.setText('x'.repeat(30));
 		m.home();
 		m.moveCursor(12);
-		m.offsetFor(10); // scrolls to 3
-		m.moveCursor(-6); // cursor 6
+		m.offsetFor(10);
+		m.moveCursor(-6);
 		expect(m.offsetFor(10)).toBe(3);
 	});
 	test('cursor at the field end on a long line', () => {
@@ -138,7 +137,6 @@ describe('offsetFor (scroll math)', () => {
 	test('stable across repeat renders', () => {
 		m.setText('x'.repeat(30));
 		expect(m.offsetFor(10)).toBe(21);
-		// unchanged view state → identical offset without cursor movement
 		expect(m.offsetFor(10)).toBe(21);
 	});
 
