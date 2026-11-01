@@ -16,7 +16,6 @@ export interface RelocateInput {
 	targetFile: string;
 	targetCwd: string;
 	header: SessionHeader;
-	/** Branch tip — the provenance entry's parent. Null when empty. */
 	currentLeafId: string | null;
 }
 
@@ -25,11 +24,9 @@ export interface RelocateResult {
 	header: SessionHeader;
 }
 
-/** Bound the header scan; anything longer is not a session we wrote. */
 const HEADER_SCAN_MAX = 1024 * 1024;
-const CHUNK_SIZE = 64 * 1024;
+const CHUNK_SIZE = 1024 * 1024;
 
-/** Patched header (cwd, parentSession dropped), streamed body, pi-move marker, atomic rename. */
 export function relocateSession(input: RelocateInput): RelocateResult {
 	const { sourceFile, targetFile, targetCwd, header, currentLeafId } = input;
 	const tmpFile = `${targetFile}.pi-move-${randomUUID()}.tmp`;
@@ -44,7 +41,6 @@ export function relocateSession(input: RelocateInput): RelocateResult {
 		const stat = fs.fstatSync(readFd);
 		if (stat.size < 1) throw new Error(`Session file is empty: ${sourceFile}`);
 
-		// Find the header's newline without parsing the body.
 		const head = Buffer.alloc(Math.min(HEADER_SCAN_MAX, stat.size));
 		const headLen = fs.readSync(readFd, head, 0, head.length, 0);
 		const newlineAt = head.indexOf(0x0a, 0);
@@ -58,7 +54,7 @@ export function relocateSession(input: RelocateInput): RelocateResult {
 
 		const chunk = Buffer.alloc(CHUNK_SIZE);
 		let position = headerBytes;
-		let lastByte = 0x0a; // empty body: header's own newline separates the provenance below
+		let lastByte = 0x0a;
 		for (;;) {
 			const read = fs.readSync(readFd, chunk, 0, CHUNK_SIZE, position);
 			if (read === 0) break;
@@ -77,13 +73,10 @@ export function relocateSession(input: RelocateInput): RelocateResult {
 				timestamp: movedAt,
 				data: { from: header.cwd, to: targetCwd, sourceFile, targetFile, movedAt },
 			};
-			// Newline first: a body without a trailing newline would merge the marker into the last entry.
 			if (lastByte !== 0x0a) fs.writeSync(writeFd, Buffer.from('\n', 'utf8'));
 			fs.writeSync(writeFd, Buffer.from(JSON.stringify(provenance) + '\n', 'utf8'));
 		}
 
-		// Flush before the rename makes the move visible.
-		fs.fsyncSync(writeFd);
 		fs.closeSync(writeFd);
 		writeFd = undefined;
 		fs.closeSync(readFd);
@@ -97,16 +90,12 @@ export function relocateSession(input: RelocateInput): RelocateResult {
 		if (writeFd !== undefined) {
 			try {
 				fs.closeSync(writeFd);
-			} catch {
-				/* already closed */
-			}
+			} catch {}
 		}
 		if (readFd !== undefined) {
 			try {
 				fs.closeSync(readFd);
-			} catch {
-				/* already closed */
-			}
+			} catch {}
 		}
 	}
 
