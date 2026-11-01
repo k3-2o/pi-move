@@ -7,3 +7,6 @@ package-lock.json
 .DS_Store
 .vscode/
 .chrollo/
+
+AGENTS.md
+.agents/
