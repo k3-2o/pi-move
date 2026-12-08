@@ -1,5 +1,7 @@
 # pi-move
 
+> **Archived:** Development moved to [`pi-move`](https://github.com/k3-2o/agent.d/tree/main/packages/pi-move).
+
 [![npm](https://img.shields.io/npm/v/@k3_2o/pi-move)](https://www.npmjs.com/package/@k3_2o/pi-move)
 
 Pi extension with two commands:
